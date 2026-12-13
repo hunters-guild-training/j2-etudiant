@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>La traque du griffon</title></head>
+<body>
+  <h1>La traque du griffon</h1>
+  <p id="etat">Connexion...</p>
+  <canvas id="carte" width="500" height="300" style="border:1px solid #111"></canvas>
+  <script>
+    const source = new EventSource('/traque/flux');
+    const carte = document.getElementById('carte').getContext('2d');
+    const etat = document.getElementById('etat');
+    source.onerror = () => etat.textContent = 'Connexion perdue, nouvel essai';
+    source.onmessage = (e) => {
+      const p = JSON.parse(e.data);
+      etat.textContent = 'Position n° ' + p.numero;
+      carte.clearRect(0, 0, 500, 300);
+      carte.fillStyle = '#111';
+      carte.beginPath();
+      carte.arc(p.x, p.y, 8, 0, 2 * Math.PI);
+      carte.fill();
+    };
+  </script>
+</body>
+</html>

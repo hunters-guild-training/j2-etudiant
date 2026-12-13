@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>La taverne</title></head>
+<body>
+  <h1>La taverne</h1>
+  <p id="etat">Connexion...</p>
+  <form id="formulaire">
+    <input id="nom" placeholder="Votre nom" value="Geralt">
+    <input id="texte" placeholder="Votre message" autocomplete="off">
+    <button>Envoyer</button>
+  </form>
+  <ul id="liste"></ul>
+  <script>
+    const ws = new WebSocket('ws://' + location.host + '/taverne');
+    ws.onopen = () => document.getElementById('etat').textContent = 'Connecte';
+    ws.onclose = () => document.getElementById('etat').textContent = 'Deconnecte';
+    ws.onmessage = (e) => {
+      const li = document.createElement('li');
+      li.textContent = e.data;
+      document.getElementById('liste').prepend(li);
+    };
+    document.getElementById('formulaire').onsubmit = (e) => {
+      e.preventDefault();
+      const texte = document.getElementById('texte');
+      ws.send(document.getElementById('nom').value + ' : ' + texte.value);
+      texte.value = '';
+    };
+  </script>
+</body>
+</html>
